@@ -1,0 +1,80 @@
+// Offline access review: compare anonymous, normalized permission lists only.
+const Audit = (() => {
+  'use strict';
+  const header = '店铺\t成员\t权限';
+  const approved = "店铺\t成员\t权限\nS-01\tU-B\t查看,编辑\nS-01\tU-C\t查看\nS-02\tU-D\t查看,发布\nS-03\tU-E\t查看";
+  const observed = "店铺\t成员\t权限\nS-01\tU-A\t查看\nS-01\tU-B\t查看,发布\nS-01\tU-C\t查看\nS-02\tU-D\t查看,发布";
+  const actions = ['查看','编辑','发布','管理'];
+  function parse(text, label) {
+    const fail = msg => { throw new Error(label + '：' + msg); };
+    if (text.length > 500000) fail('文件过长，请拆分为每份 50 万字符以内。');
+    const raw = text.replace(/^\uFEFF/,'').split(/\r?\n/);
+    if (raw.shift() !== header) fail('首行应为制表符分开的「店铺、成员、权限」。');
+    const data = new Map();
+    let empty = false;
+    raw.forEach((line,i) => {
+      if (!line.trim()) return;
+      const prefix = '第 ' + (i+2) + ' 行：';
+      if (line.trim() === 'EMPTY' && !empty && !data.size) { empty = true; return; }
+      if (empty || line.trim() === 'EMPTY') fail('EMPTY 只能独占表头下唯一的数据行。');
+      const parts = line.split('\t').map(x=>x.trim());
+      const [shop, member, values] = parts;
+      if (parts.length !== 3) fail(prefix+'应为三列。');
+      if (!/^S-[A-Z0-9_-]{1,18}$/.test(shop) || !/^U-[A-Z0-9_-]{1,18}$/.test(member)) {
+        fail(prefix + '请使用匿名代号，如 S-01 与 U-B。不要输入真实账号。');
+      }
+      const tokens = values.split(/[,，]/).map(s=>s.trim());
+      if (!tokens.every(s => actions.includes(s)) || tokens.length !== new Set(tokens).size) {
+        fail(prefix+'权限须为不重复的 查看、编辑、发布、管理，用逗号分开。');
+      }
+      const key = shop + '/' + member;
+      if (data.has(key)) fail(prefix+'同一店铺和成员只能出现一次，请合并权限。');
+      data.set(key, new Set(tokens));
+    });
+    if (!data.size && !empty) fail('未填写数据；确认没有授权时请在表头下一行写 EMPTY。');
+    if (data.size > 3000) fail('超过 3000 条，请按相同店铺范围拆分两张表。');
+    return data;
+  }
+  function compare(left, right) {
+    const plan = parse(left,'批准清单');
+    const actual = parse(right,'实际清单');
+    const rows = [];
+    let extra = 0, missing = 0, aligned = 0;
+    const keys = [...new Set([...plan.keys(),...actual.keys()])].sort();
+    for (const key of keys) {
+      const expected = plan.get(key) || new Set();
+      const current = actual.get(key) || new Set();
+      const remove = actions.filter(t=>current.has(t) && !expected.has(t));
+      const add = actions.filter(t=>expected.has(t) && !current.has(t));
+      extra += remove.length; missing += add.length;
+      const same = !remove.length && !add.length;
+      if (same) aligned++;
+      const state = same ? '一致' : !plan.has(key) ? '计划外成员' : !actual.has(key) ? '未见成员' : '权限有差异';
+      rows.push({key, state, same, remove, add,
+        expected: actions.filter(t=>expected.has(t)), current: actions.filter(t=>current.has(t))});
+    }
+    return {rows, extra, missing, aligned};
+  }
+  function report(result) {
+    const {extra,missing,aligned,rows} = result;
+    return ['迁移授权核对 · 仅对比输入清单',
+      '店铺与成员组合 ' + rows.length + '；一致 ' + aligned + '；多出权限 ' + extra + ' 项；缺少权限 ' + missing + ' 项。',
+      '未列入两张清单的资源无法核验。请由负责人确认差异，不要据此自动增删权限。','',
+      '店铺/成员 | 结论 | 批准 | 实际 | 多出 | 缺少',
+      ...rows.map(r=>[r.key,r.state,...[r.expected,r.current,r.remove,r.add].map(a=>a.join('、')||'—')].join(' | ')), ''].join('\n');
+  }
+  return {header, approved, observed, compare, report};
+})();
+
+if (typeof module !== 'undefined') {
+  module.exports = Audit;
+  if (require.main === module) {
+    try {
+      if (process.argv.length !== 4) throw new Error('用法：node audit.js 批准.tsv 实际.tsv');
+      const pair = process.argv.slice(2).map(p=>require('node:fs').readFileSync(p,'utf8'));
+      const result = Audit.compare(...pair);
+      process.stdout.write(Audit.report(result));
+      if (result.extra || result.missing) process.exitCode = 1;
+    } catch (e) { console.error(e.message);process.exitCode = 2; }
+  }
+}

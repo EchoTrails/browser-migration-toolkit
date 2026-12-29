@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+<title>迁移授权核对 · EchoTrails</title>
+<link rel="stylesheet" href="review.css">
+<script defer src="audit.js"></script><script defer src="review.js"></script>
+</head>
+<body>
+<header><strong>EchoTrails / 交接工具</strong><span>离线 · 不连接账号</span></header>
+<main>
+<div class="lead"><div><h1>迁移授权核对</h1><p>左边填应当保留的权限，右边填实际看到的权限。只填匿名代号。</p></div>
+<div class="buttons"><button id="demo">加载示例</button><button id="clear">清空</button></div></div>
+<div class="pair">
+<label for="plan"><b>01</b> 批准清单 <small>变更后应该有</small>
+<textarea spellcheck="false" autocomplete="off" wrap="off" id="plan" aria-describedby="guide" placeholder="请解压完整项目，启用 JavaScript 后使用。"></textarea></label>
+<label for="seen"><b>02</b> 实际清单 <small>目前实际有</small>
+<textarea spellcheck="false" autocomplete="off" wrap="off" id="seen" aria-describedby="guide"></textarea></label>
+</div>
+<p id="guide">从表格复制三列，含表头。店铺用 S-01，成员用 U-A 这类代号；权限选“查看、编辑、发布、管理”，用逗号隔开。确认整张表没有授权时，表头下只写 EMPTY。示例为虚构数据。</p>
+<div class="buttons"><button id="run">核对两张表</button><button id="save" disabled>导出明细 .txt</button></div>
+<p id="error" role="alert"></p>
+<section id="results" hidden>
+<div class="status" aria-live="polite" id="summary"></div>
+<div class="bar"><h2>按店铺与成员核对</h2><label><input type="checkbox" id="all"> 显示一致项</label></div>
+<div id="items"></div>
+</section>
+<footer>这里的权限只是核对标签，彼此不自动包含。清单一致不等于迁移完成。工具不会变更任何权限，也不保存输入。</footer>
+</main></body></html>
