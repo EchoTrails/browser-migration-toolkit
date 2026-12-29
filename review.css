@@ -16,6 +16,8 @@ textarea{resize:vertical;width:100%;min-width:0;height:171px;padding:12px;font:1
 .status{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;margin:20px 0;background:#4f7461;overflow:hidden;border-radius:12px}
 .status>div{background:#183e33;color:#fff;font-size:14px;padding:14px 20px}.status b{font-size:25px}.status>div:nth-child(n+3) b{color:#ffd091}
 .bar{margin:16px 0 10px}.bar label{font-size:14px}input{accent-color:#20553e}
+.scope-toggle{display:block;font-weight:600;margin:16px 0;cursor:pointer}#scope-panel{padding:14px;margin-bottom:14px;border-radius:8px;background:#fff}#scope-panel button{margin:4px 0}
+#scope{display:block;margin:10px 0}#coverage{white-space:pre-line;overflow-wrap:anywhere;max-height:14rem;overflow:auto}#coverage.warn{background:#ffead9;color:#7c3817;padding:12px;border-radius:8px}
 #items{background:white;border:1px solid #d7dcd4;border-radius:12px}article{display:grid;grid-template-columns:1.25fr repeat(4,1fr);gap:10px;padding:14px 18px;font-size:14px;overflow-wrap:anywhere}
 article+article{border-top:1px solid #e3e6e0}article>div:first-child{font-weight:650}small{display:block;font-size:13px;font-weight:400}
 .extra{color:#b03e14;font-weight:bold}.missing{color:#6942ad;font-weight:bold}.empty{padding:18px}footer{margin-bottom:36px}

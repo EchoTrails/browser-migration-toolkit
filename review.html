@@ -20,10 +20,17 @@
 <textarea spellcheck="false" autocomplete="off" wrap="off" id="seen" aria-describedby="guide"></textarea></label>
 </div>
 <p id="guide">从表格复制三列，含表头。店铺用 S-01，成员用 U-A 这类代号；权限选“查看、编辑、发布、管理”，用逗号隔开。确认整张表没有授权时，表头下只写 EMPTY。示例为虚构数据。</p>
+<label class="scope-toggle"><input type="checkbox" id="withScope"> 同时核对独立店铺范围</label>
+<div id="scope-panel" hidden>
+<label for="scope">店铺代号、目标状态 · TSV</label> <button id="scope-demo">填入五店范围示例</button>
+<textarea wrap="off" id="scope" spellcheck="false" autocomplete="off" aria-describedby="scope-help"></textarea>
+<small id="scope-help">目标为有授权或无授权，每店一行。仅核对成员记录是否出现，不验证账号状态。</small>
+</div>
 <div class="buttons"><button id="run">核对两张表</button><button id="save" disabled>导出明细 .txt</button></div>
 <p id="error" role="alert"></p>
 <section id="results" hidden>
 <div class="status" aria-live="polite" id="summary"></div>
+<p id="coverage"></p>
 <div class="bar"><h2>按店铺与成员核对</h2><label><input type="checkbox" id="all"> 显示一致项</label></div>
 <div id="items"></div>
 </section>

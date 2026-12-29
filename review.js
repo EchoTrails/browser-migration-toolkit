@@ -35,12 +35,14 @@ function render() {
 }
 function run() {
   invalidate();
-  try { current = Audit.compare(byId('plan').value,byId('seen').value); }
+  try { current = Audit.compare(byId('plan').value,byId('seen').value,byId('withScope').checked ? byId('scope').value : undefined); }
   catch(e) { byId('error').textContent = e.message;return; }
   const {rows,extra,missing,aligned} = current;
   byId('summary').replaceChildren(...[['组合',rows.length],['一致',aligned],['多出权限',extra],['缺少权限',missing]].map(([label,n])=>{
     const block=item('div',label);block.append(item('b',String(n)));return block;
   }));
+  byId('coverage').textContent = Audit.coverage(current.scope);
+  byId('coverage').className = current.scope?.issues.length ? 'warn' : '';
   byId('results').hidden=false;
   byId('save').disabled=false;
   render();
@@ -52,16 +54,24 @@ function saveText(text, filename) {
   link.click();
   setTimeout(()=>URL.revokeObjectURL(link.href),3000);
 }
-for (const key of ['plan','seen']) byId(key).oninput=invalidate;
+for (const key of ['plan','seen','scope']) byId(key).oninput=invalidate;
+byId('withScope').onchange=()=>{invalidate();byId('scope-panel').hidden=!byId('withScope').checked;};
+byId('scope-demo').onclick=()=>{invalidate();byId('scope').value=Audit.scopeSample;};
+function resetScope() {
+  byId('scope-panel').hidden=true;
+  byId('withScope').checked=false;
+  byId('scope').value=Audit.scopeHeader+'\n';
+}
 byId('all').onchange=render;
 byId('run').onclick=run;
 byId('save').onclick=()=>{ if(current) saveText(Audit.report(current),'access-review.txt'); };
 byId('clear').onclick=()=>{
-  invalidate();
+  invalidate();resetScope();
   for (const key of ['plan','seen']) byId(key).value=Audit.header+'\n';
   byId('plan').focus();
 };
 function demo() {
+  resetScope();
   byId('plan').value=Audit.approved;
   byId('seen').value=Audit.observed;
   byId('all').checked=false;
